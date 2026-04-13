@@ -13,7 +13,7 @@ function App() {
         <div className="App">
             {/* <Router> */}
             <Navbar className="main-nav" />
-            <Container style={{ paddingTop: "4em" }}>
+            <Container style={{ paddingTop: "2em", paddingBottom: "2em" }}>
                 <Routes>
                     <Route exact path="/" element={<Users />} />
                     <Route exact path="/about" element={<About />} />
