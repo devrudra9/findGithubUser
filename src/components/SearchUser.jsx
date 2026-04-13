@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Form } from "semantic-ui-react";
+import { Form, Container } from "semantic-ui-react";
 
 function SearchUser(props) {
     const [query, setQuery] = useState("");
@@ -25,33 +25,57 @@ function SearchUser(props) {
     };
 
     return (
-        <div>
-            <Form onSubmit={handleSubmit} size="big" >
-                <Form.Input
-                    error={
-                        error && {
-                            content: "Please enter username to search",
-                            pointing: "below"
+        <Container>
+            <div className="search-container">
+                <Form onSubmit={handleSubmit} size="big" className="search-form">
+                    <Form.Input
+                        error={
+                            error && {
+                                content: "Please enter a GitHub username to search",
+                                pointing: "below"
+                            }
                         }
-                    }
-                    type="text"
-                    icon="search"
-                    placeholder="Enter Github User here..."
-                    value={query}
-                    onChange={handleChange}
-                />
-                <Form.Button fluid content="Search" color="brown" type="submit" size="large" />
-                {props.showClear && (
-                    <Form.Button
-                        size="large"
-                        fluid
-                        content="Clear"
-                        onClick={handleClear}
-                        type="button"
+                        type="text"
+                        icon="search"
+                        placeholder="Enter GitHub username..."
+                        value={query}
+                        onChange={handleChange}
+                        style={{
+                            borderRadius: "12px",
+                            padding: "12px 16px",
+                            fontSize: "16px"
+                        }}
                     />
-                )}
-            </Form>
-        </div>
+                    <Form.Button
+                        fluid
+                        content="Search"
+                        color="blue"
+                        type="submit"
+                        size="large"
+                        className="search-btn"
+                        style={{
+                            marginTop: "10px",
+                            marginBottom: props.showClear ? "10px" : "0"
+                        }}
+                    />
+                    {props.showClear && (
+                        <Form.Button
+                            size="large"
+                            fluid
+                            content="Clear Results"
+                            onClick={handleClear}
+                            type="button"
+                            style={{
+                                background: "#f5f5f5",
+                                color: "#333",
+                                fontWeight: "600",
+                                borderRadius: "12px"
+                            }}
+                        />
+                    )}
+                </Form>
+            </div>
+        </Container>
     );
 }
 export default SearchUser;

@@ -36,7 +36,11 @@ function Users() {
                 onClear={handleClear}
                 showClear={state.users.length > 1}
             />
-            <Loader active={state.loading} />
+            {state.loading && (
+                <div className="loader-container">
+                    <Loader active={state.loading} size="big" />
+                </div>
+            )}
             <UserList users={state.users} />
         </React.Fragment>
     );

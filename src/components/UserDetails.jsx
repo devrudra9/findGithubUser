@@ -3,11 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import {
     Button,
     Icon,
-    Segment,
-    Label,
-    Image,
-    Header,
-    List,
+    Container,
     Loader
 } from "semantic-ui-react";
 
@@ -30,7 +26,7 @@ function UserDetails(props) {
             );
 
             const repoResponse = await fetch(
-                `https://api.github.com/users/${uid}/repos?per_page=15&sort=asc&client_id=${client_id}&client_secret=${client_secret}`
+                `https://api.github.com/users/${uid}/repos?per_page=15&sort=stars&order=desc&client_id=${client_id}&client_secret=${client_secret}`
             );
             const profile = await profileResponse.json();
             const repos = await repoResponse.json();
@@ -41,84 +37,167 @@ function UserDetails(props) {
         //eslint-disable-next-line
     }, [uid]);
 
-    console.log(state);
+    if (state.loading) {
+        return (
+            <Container>
+                <div style={{ padding: "4rem", textAlign: "center" }}>
+                    <Loader active size="large" />
+                </div>
+            </Container>
+        );
+    }
 
     return (
-        <React.Fragment>
-            <Button fluid as={Link} to="/" content="Back To Search Page" icon="arrow left" />
+        <Container>
+            <Button
+                as={Link}
+                to="/"
+                content="← Back to Search"
+                icon="arrow left"
+                className="back-btn"
+                style={{
+                    background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                    color: "white"
+                }}
+            />
 
-            <Segment.Group horizontal raised>
-                <Segment
-                    textAlign="center"
-                    style={{ width: "40%" }}
-                    loading={state.loading}
-                >
-                    <Image src={state.profile.avatar_url} size="small" circular centered />
-                    <Header content={state.profile.name} size="medium" />
-                    <Header
-                        color="brown"
-                        content={`Location : ${state.profile.location}`}
-                        size="small"
-                        style={{ marginTop: "0px" }}
+            {/* User Profile Header */}
+            <div className="user-details-container">
+                <div className="user-profile-header">
+                    <img
+                        src={state.profile.avatar_url}
+                        alt={state.profile.name}
+                        className="user-profile-avatar"
                     />
-                </Segment>
+                    <div className="user-profile-name">{state.profile.name || state.profile.login}</div>
+                    {state.profile.location && (
+                        <div className="user-profile-location">
+                            <Icon name="map marker alternate" />
+                            {state.profile.location}
+                        </div>
+                    )}
+                </div>
 
-                <Segment style={{ width: "60%" }} loading={state.loading}>
-                    <Header content="Bio" />
-                    <p>{state.profile.bio}</p>
+                {/* Bio Section */}
+                {state.profile.bio && (
+                    <div className="user-profile-bio">
+                        <h3 style={{ color: "#667eea", marginBottom: "1rem", fontWeight: "700" }}>Bio</h3>
+                        <p>{state.profile.bio}</p>
+                    </div>
+                )}
 
-                    <List>
-                        <List.Item icon="user" content={`Github Username : ${state.profile.login}`} />
-                        <List.Item icon="twitter" content={`Twitter Username : ${state.profile.twitter_username}`} />
-                        <List.Item icon="linkify" content={<a href={state.profile.blog}>Website</a>} />
-                    </List>
+                {/* Contact Information */}
+                <div className="user-profile-list">
+                    <div className="item">
+                        <Icon name="github" />
+                        <strong>GitHub Username:</strong> <a href={state.profile.html_url} target="_blank" rel="noopener noreferrer">{state.profile.login}</a>
+                    </div>
+                    {state.profile.twitter_username && (
+                        <div className="item">
+                            <Icon name="twitter" />
+                            <strong>Twitter:</strong> <a href={`https://twitter.com/${state.profile.twitter_username}`} target="_blank" rel="noopener noreferrer">@{state.profile.twitter_username}</a>
+                        </div>
+                    )}
+                    {state.profile.blog && (
+                        <div className="item">
+                            <Icon name="globe" />
+                            <strong>Website:</strong> <a href={state.profile.blog} target="_blank" rel="noopener noreferrer">{state.profile.blog}</a>
+                        </div>
+                    )}
+                    {state.profile.company && (
+                        <div className="item">
+                            <Icon name="building" />
+                            <strong>Company:</strong> {state.profile.company}
+                        </div>
+                    )}
+                </div>
 
+                {/* Stats Section */}
+                <div className="user-stats">
+                    <div className="stat-item">
+                        <div className="stat-label">
+                            <Icon name="book" /> Public Repos
+                        </div>
+                        <div className="stat-value">{state.profile.public_repos || 0}</div>
+                    </div>
+                    <div className="stat-item">
+                        <div className="stat-label">
+                            <Icon name="note" /> Public Gists
+                        </div>
+                        <div className="stat-value">{state.profile.public_gists || 0}</div>
+                    </div>
+                    <div className="stat-item">
+                        <div className="stat-label">
+                            <Icon name="users" /> Followers
+                        </div>
+                        <div className="stat-value">{state.profile.followers || 0}</div>
+                    </div>
+                    <div className="stat-item">
+                        <div className="stat-label">
+                            <Icon name="user plus" /> Following
+                        </div>
+                        <div className="stat-value">{state.profile.following || 0}</div>
+                    </div>
+                </div>
+
+                {/* Profile Link Button */}
+                <div style={{ padding: "2rem", textAlign: "center" }}>
                     <Button
                         as="a"
                         href={state.profile.html_url}
                         target="_blank"
-                        content="Visit Github Profile"
-                        color="brown"
-                        size="small"
+                        rel="noopener noreferrer"
+                        content="Visit Full GitHub Profile"
+                        icon="arrow right"
+                        labelPosition="right"
+                        style={{
+                            background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                            color: "white",
+                            fontWeight: "600",
+                            padding: "12px 24px"
+                        }}
                     />
-                </Segment>
-            </Segment.Group>
-            <Segment textAlign="center" >
-                <Label color="purple" size="big" style={{ margin: "5px" }} >
-                    <Icon name="github" />
-                    Public Repos: {state.profile.public_repos}
-                </Label>
-                <Label color="black" size="big" style={{ margin: "5px" }}>
-                    <Icon name="github alternate" />
-                    Public Gists: {state.profile.public_gists}
-                </Label>
-                <Label color="blue" size="big" style={{ margin: "5px" }}>
-                    <Icon name="users" />
-                    Followers: {state.profile.followers}
-                </Label>
-                <Label color="green" size="big" style={{ margin: "5px" }} >
-                    <Icon name="user plus" />
-                    Following: {state.profile.following}
-                </Label>
+                </div>
+            </div>
 
-            </Segment>
-            <Segment.Group>
-                <Loader active={state.loading} />
-                <Segment textAlign="center">
-                    <Label color="grey" size="big" style={{ margin: "5px" }}>
-                        Popular Repositories of {state.profile.name}
-                    </Label>
-                </Segment>
-                {state.repository &&
-                    state.repository.map((repo, i) => (
-                        <Segment as="h2" key={i} textAlign="center">
-                            <a href={repo.html_url} target="_blank" rel="noopener noreferrer">
-                                {repo.name}
-                            </a>
-                        </Segment>
-                    ))}
-            </Segment.Group>
-        </React.Fragment>
+            {/* Repositories Section */}
+            {state.repository && state.repository.length > 0 && (
+                <div style={{ marginTop: "2rem" }}>
+                    <div className="repos-section">
+                        <h2 className="repos-header">⭐ Top Repositories</h2>
+                        {state.repository.map((repo, i) => (
+                            <div key={i} className="repo-item">
+                                <a
+                                    href={repo.html_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="repo-link"
+                                >
+                                    📦 {repo.name}
+                                </a>
+                                {repo.description && (
+                                    <p style={{ margin: "0.5rem 0", color: "#666", fontSize: "0.9rem" }}>
+                                        {repo.description}
+                                    </p>
+                                )}
+                                <div style={{ marginTop: "0.5rem", fontSize: "0.85rem", color: "#999" }}>
+                                    {repo.language && (
+                                        <span style={{ marginRight: "1rem" }}>
+                                            💻 {repo.language}
+                                        </span>
+                                    )}
+                                    {repo.stargazers_count > 0 && (
+                                        <span>
+                                            ⭐ {repo.stargazers_count} stars
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+        </Container>
     );
 }
 export default UserDetails;
